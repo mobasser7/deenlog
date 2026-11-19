@@ -31,7 +31,7 @@ export function useLogout() {
   return useMutation({
     mutationFn: () => logout(),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['me'] });
+      queryClient.resetQueries({ queryKey: ['me'] });
       queryClient.removeQueries({ queryKey: ['entries'] });
     },
   });

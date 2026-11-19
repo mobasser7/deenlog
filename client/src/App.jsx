@@ -1,11 +1,20 @@
 import { useMe } from './hooks/queries';
 import AuthForm from './components/AuthForm';
+import Header from './components/Header';
 
 export default function App() {
-    const { data, isPending, isError } = useMe();
+  const { data, isPending, isError } = useMe();
 
-    if (isPending) return <p>Loading...</p>;
-    if (isError) return <AuthForm/>;
-  
-    return <p>Hello, {data.displayName}</p>;
-  }
+
+  let content;
+  if (isPending) content = <p>Loading...</p>;
+  else if (isError) content = <AuthForm />;
+  else content = <p>Hello, {data.displayName}</p>;
+
+  return (
+    <>
+      <Header />
+      {content}
+    </>
+  );
+}
