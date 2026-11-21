@@ -10,9 +10,8 @@ const PRAYERS = [
   { key: 'isha', label: 'Isha' },
 ];
 
-// Values are the only ones the server accepts. '' means "None".
+// Values are the only ones the server accepts.
 const QURAN_OPTIONS = [
-  { value: '', label: 'None' },
   { value: '1page', label: '1 page' },
   { value: '5pages', label: '5 pages' },
   { value: '10pages', label: '10 pages' },
@@ -22,7 +21,6 @@ const QURAN_OPTIONS = [
 
 // Same rule: only these values pass server validation.
 const SADAQAH_OPTIONS = [
-  { value: '', label: 'None' },
   { value: 'small', label: 'Small' },
   { value: 'medium', label: 'Medium' },
   { value: 'large', label: 'Large' },
@@ -35,7 +33,7 @@ const SADAQAH_OPTIONS = [
 function CheckinFields({ entry, onCancel }) {
   const saveCheckin = useSaveCheckin();
 
-  // One flag per prayer, all unchecked at the start.
+  // One flag per prayer, prefilled from today's saved entry (1/0 -> true/false).
   const [salah, setSalah] = useState({
     fajr: Boolean(entry?.fajr),
     dhuhr: Boolean(entry?.dhuhr),
@@ -44,7 +42,8 @@ function CheckinFields({ entry, onCancel }) {
     isha: Boolean(entry?.isha),
   });
 
-  // null = not answered yet (no radio selected), '' = the user chose None.
+  // The chosen value, or null when nothing is chosen. Clicking the chosen
+  // button again sets it back to null.
   const [quran, setQuran] = useState(entry?.quran || null);
   const [sadaqah, setSadaqah] = useState(entry?.sadaqah || null);
 
@@ -84,13 +83,13 @@ function CheckinFields({ entry, onCancel }) {
     setFormError('');
 
     // Empty choices become undefined, so JSON drops them.
-    const entry = {
+    const payload = {
       salah,
       quran: quran || undefined,
       sadaqah: sadaqah || undefined,
     };
 
-    saveCheckin.mutate(entry);
+    saveCheckin.mutate(payload);
   }
 
   return (
@@ -115,32 +114,30 @@ function CheckinFields({ entry, onCancel }) {
       <fieldset>
         <legend>Quran</legend>
         {QURAN_OPTIONS.map(({ value, label }) => (
-          <label key={value}>
-            <input
-              type="radio"
-              name="quran"
-              value={value}
-              checked={quran === value}
-              onChange={(e) => setQuran(e.target.value)}
-            />
+          <button
+            key={value}
+            type="button"
+            aria-pressed={quran === value}
+            onClick={() => setQuran((prev) => (prev === value ? null : value))}
+            style={{ fontWeight: quran === value ? 'bold' : 'normal' }} // temporary, until CSS
+          >
             {label}
-          </label>
+          </button>
         ))}
       </fieldset>
 
       <fieldset>
         <legend>Sadaqah</legend>
         {SADAQAH_OPTIONS.map(({ value, label }) => (
-          <label key={value}>
-            <input
-              type="radio"
-              name="sadaqah"
-              value={value}
-              checked={sadaqah === value}
-              onChange={(e) => setSadaqah(e.target.value)}
-            />
+          <button
+            key={value}
+            type="button"
+            aria-pressed={sadaqah === value}
+            onClick={() => setSadaqah((prev) => (prev === value ? null : value))}
+            style={{ fontWeight: sadaqah === value ? 'bold' : 'normal' }} // temporary, until CSS
+          >
             {label}
-          </label>
+          </button>
         ))}
       </fieldset>
 
@@ -152,18 +149,20 @@ function CheckinFields({ entry, onCancel }) {
       {formError && <p role="alert">{formError}</p>}
       {saveCheckin.isError && <p role="alert">{saveCheckin.error.message}</p>}
       {saveCheckin.isSuccess && <p>Saved</p>}
-
-
     </form>
   );
 }
 
-export default function CheckinForm({ onCancel }){
+/**
+ * Loads today's saved entry first, then draws the fields. The fields only
+ * read their starting values once, so they must wait for the data.
+ */
+export default function CheckinForm({ onCancel }) {
+  const { data, isPending } = useEntries();
+  if (isPending) return <p>Loading...</p>;
 
-    const { data, isPending } = useEntries();
-    if (isPending) return <p>Loading...</p>;
-    const todayKey = new Date().toLocaleDateString('en-CA');
-    const todayRow = data?.find((row) => row.entry_date === todayKey);
-    return <CheckinFields entry={todayRow} onCancel={onCancel} />;
+  const todayKey = new Date().toLocaleDateString('en-CA');
+  const todayRow = data?.find((row) => row.entry_date === todayKey);
 
+  return <CheckinFields entry={todayRow} onCancel={onCancel} />;
 }
