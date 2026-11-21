@@ -1,6 +1,9 @@
 import { useMe } from './hooks/queries';
 import AuthForm from './components/AuthForm';
 import Header from './components/Header';
+import CheckinForm from './components/CheckinForm';
+
+
 
 export default function App() {
   const { data, isPending, isError } = useMe();
@@ -13,8 +16,11 @@ export default function App() {
 
   return (
     <>
+
+
       <Header />
       {content}
+      <CheckinForm />
     </>
   );
 }
