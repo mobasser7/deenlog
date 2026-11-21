@@ -95,7 +95,6 @@ function CheckinFields({ entry, onCancel }) {
 
   return (
     <form onSubmit={handleSubmit}>
-      <h2>Today's Log</h2>
       <p>{englishDate}</p>
       <p>{hijriDate}</p>
 

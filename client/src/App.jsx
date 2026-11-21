@@ -1,26 +1,27 @@
 import { useMe } from './hooks/queries';
 import AuthForm from './components/AuthForm';
 import Header from './components/Header';
-import CheckinForm from './components/CheckinForm';
-
-
+import CheckinModal from './components/CheckinModal';
 
 export default function App() {
   const { data, isPending, isError } = useMe();
 
-
   let content;
   if (isPending) content = <p>Loading...</p>;
   else if (isError) content = <AuthForm />;
-  else content = <p>Hello, {data.displayName}</p>;
+  else {
+    content = (
+      <>
+        <p>Hello, {data.displayName}</p>
+        <CheckinModal />
+      </>
+    );
+  }
 
   return (
     <>
-
-
       <Header />
       {content}
-      <CheckinForm />
     </>
   );
 }
