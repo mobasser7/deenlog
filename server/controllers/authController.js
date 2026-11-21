@@ -106,7 +106,7 @@ function logout(req, res){
 }
 
 function me(req, res) {
-    
+
     const user = findUserById(req.userId);
   
     if (!user) {
@@ -114,7 +114,7 @@ function me(req, res) {
       return res.status(404).json({ error: 'User not found' });
     }
   
-    return res.json({ id: user.id, email: user.email, displayName: user.display_name });
+    return res.json({ id: user.id, email: user.email, displayName: user.display_name, createdAt: user.created_at });
   }
 
 module.exports = { register, login, logout, me };

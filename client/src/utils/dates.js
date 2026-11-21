@@ -22,3 +22,8 @@ export function getYearDays(year) {
   export function getStartOffset(year) {
     return new Date(year, 0, 1).getDay();
   }
+
+  export function utcTextToLocalDate(text){
+    const time = new Date(text.replace(' ', 'T') + 'Z');
+    return time.toLocaleDateString('en-CA');
+  }

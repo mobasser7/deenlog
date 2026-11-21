@@ -7,7 +7,7 @@ const insertUser = db.prepare(`
 
 const selectByEmail = db.prepare('SELECT * FROM users WHERE email = ?');
 
-const selectById = db.prepare('SELECT id, email, display_name FROM users WHERE id = ?');
+const selectById = db.prepare('SELECT id, email, display_name, created_at FROM users WHERE id = ?');
 
 function createUser(email, displayName, passwordHash) {
   const info = insertUser.run({ email, displayName, passwordHash });
