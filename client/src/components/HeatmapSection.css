@@ -1,5 +1,11 @@
-/* One row: mode buttons first, then the year selector. */
-.heatmap-controls {
+/* Lets the heatmap size its boxes from this section's width. */
+.heatmap-section {
+    container-type: inline-size;
+    padding: 16px;
+  }
+  
+  /* One row: mode buttons first, then the year selector. */
+  .heatmap-controls {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
