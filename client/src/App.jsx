@@ -1,4 +1,5 @@
 import { useMe } from './hooks/queries';
+import { utcTextToLocalDate } from './utils/dates';
 import AuthForm from './components/AuthForm';
 import Header from './components/Header';
 import CheckinModal from './components/CheckinModal';
@@ -15,7 +16,11 @@ export default function App() {
       <>
         <p>Hello, {data.displayName}</p>
         <CheckinModal />
-        <Heatmap year={new Date().getFullYear()} mode="salah" />
+        <Heatmap
+          year={new Date().getFullYear()}
+          mode="salah"
+          joinDate={utcTextToLocalDate(data.createdAt)}
+        />
       </>
     );
   }

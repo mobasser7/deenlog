@@ -35,3 +35,9 @@
   .heatmap [data-mode="sadaqah"][data-level="1"] { background: #a6e3a1; }
   .heatmap [data-mode="sadaqah"][data-level="2"] { background: #5ccb62; }
   .heatmap [data-mode="sadaqah"][data-level="3"] { background: #22b84c; }
+  
+  /* The day the user joined: one box in its own color, whatever its level.
+     Keep this last so it wins over the level colors above. */
+  .heatmap [data-mode][data-joined] {
+    background: #4c8dff;
+  }
