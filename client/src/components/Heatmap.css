@@ -8,36 +8,63 @@
     width: max-content;
   }
   
-  .heatmap > div {
+  /* Day boxes are buttons: remove the default border and padding. */
+  .heatmap > button {
+    border: 0;
+    padding: 0;
     border-radius: 2px;
+    cursor: pointer;
   }
   
+  /* Colors apply to any element with these data- attributes: heatmap boxes and legend swatches. */
+  
   /* Blank box: a day with nothing logged. */
-  .heatmap [data-level="0"] {
+  [data-level="0"] {
     background: #ebedf0;
   }
   
   /* Salah: 0-5 prayers. */
-  .heatmap [data-mode="salah"][data-level="1"] { background: #e5534b; }
-  .heatmap [data-mode="salah"][data-level="2"] { background: #f0883e; }
-  .heatmap [data-mode="salah"][data-level="3"] { background: #e3c035; }
-  .heatmap [data-mode="salah"][data-level="4"] { background: #216e39; }
-  .heatmap [data-mode="salah"][data-level="5"] { background: #39d353; }
+  [data-mode="salah"][data-level="1"] { background: #e5534b; }
+  [data-mode="salah"][data-level="2"] { background: #f0883e; }
+  [data-mode="salah"][data-level="3"] { background: #e3c035; }
+  [data-mode="salah"][data-level="4"] { background: #216e39; }
+  [data-mode="salah"][data-level="5"] { background: #39d353; }
   
   /* Quran: pale green to bright green. */
-  .heatmap [data-mode="quran"][data-level="1"] { background: #d9f2d0; }
-  .heatmap [data-mode="quran"][data-level="2"] { background: #aee5a0; }
-  .heatmap [data-mode="quran"][data-level="3"] { background: #7fd56f; }
-  .heatmap [data-mode="quran"][data-level="4"] { background: #4fc43f; }
-  .heatmap [data-mode="quran"][data-level="5"] { background: #22b81f; }
+  [data-mode="quran"][data-level="1"] { background: #d9f2d0; }
+  [data-mode="quran"][data-level="2"] { background: #aee5a0; }
+  [data-mode="quran"][data-level="3"] { background: #7fd56f; }
+  [data-mode="quran"][data-level="4"] { background: #4fc43f; }
+  [data-mode="quran"][data-level="5"] { background: #22b81f; }
   
   /* Sadaqah: three shades. */
-  .heatmap [data-mode="sadaqah"][data-level="1"] { background: #a6e3a1; }
-  .heatmap [data-mode="sadaqah"][data-level="2"] { background: #5ccb62; }
-  .heatmap [data-mode="sadaqah"][data-level="3"] { background: #22b84c; }
+  [data-mode="sadaqah"][data-level="1"] { background: #a6e3a1; }
+  [data-mode="sadaqah"][data-level="2"] { background: #5ccb62; }
+  [data-mode="sadaqah"][data-level="3"] { background: #22b84c; }
   
   /* The day the user joined: one box in its own color, whatever its level.
-     Keep this last so it wins over the level colors above. */
-  .heatmap [data-mode][data-joined] {
+     Keep this after the level colors so it wins. */
+  [data-mode][data-joined] {
     background: #4c8dff;
+  }
+  
+  /* Legend: a small square next to its label. */
+  .swatch {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+  }
+  
+  .legend-items {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }

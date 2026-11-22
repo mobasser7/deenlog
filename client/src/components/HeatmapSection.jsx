@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import './HeatmapSection.css';
 import Heatmap from './Heatmap';
+import HeatmapInfo from './HeatmapInfo';
 
 /**
- * Owns the selected year. The arrows sit next to the year number and let
- * the user go from the year they joined up to the current year.
+ * Owns the selected year and the selected day. The arrows sit next to the
+ * year number and let the user go from the year they joined to the current year.
  *
  * @param {string} joinDate - local 'YYYY-MM-DD' the user joined
  */
@@ -13,6 +14,16 @@ export default function HeatmapSection({ joinDate }) {
   const joinYear = Number(joinDate.slice(0, 4)); // '2026-11-15' -> 2026
 
   const [year, setYear] = useState(currentYear);
+
+  // null = no day selected.
+  const [selectedDate, setSelectedDate] = useState(null);
+
+  // Toggle: clicking the selected day again clears the selection.
+  function handleSelect(date) {
+    setSelectedDate((prev) => (prev === date ? null : date));
+  }
+
+  const mode = 'salah';
 
   return (
     <section className="heatmap-section">
@@ -38,7 +49,15 @@ export default function HeatmapSection({ joinDate }) {
         </button>
       </div>
 
-      <Heatmap year={year} mode="salah" joinDate={joinDate} />
+      <Heatmap
+        year={year}
+        mode={mode}
+        joinDate={joinDate}
+        onSelect={handleSelect}
+      />
+
+      {/* Temporary, until the info component exists. */}
+      <HeatmapInfo mode={mode} selectedDate={selectedDate} />
     </section>
   );
 }

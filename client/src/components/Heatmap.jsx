@@ -10,8 +10,9 @@ import { getLevel } from '../utils/levels';
  * @param {number} year - four-digit year to draw
  * @param {'salah' | 'quran' | 'sadaqah'} mode - what the colors show
  * @param {string} joinDate - local 'YYYY-MM-DD' the user joined
+ * @param {(date: string) => void} onSelect - called with a day's date on click
  */
-export default function Heatmap({ year, mode, joinDate }) {
+export default function Heatmap({ year, mode, joinDate, onSelect }) {
   const { data, isPending } = useEntries();
 
   if (isPending) return <p>Loading...</p>;
@@ -32,18 +33,21 @@ export default function Heatmap({ year, mode, joinDate }) {
     cells.push(<div key={`blank-${i}`} />);
   }
 
-  // One cell per day; CSS reads the data- attributes to pick the color.
+  // One button per day; CSS reads the data- attributes to pick the color.
   // data-joined is set only on the join day: `|| undefined` removes the
   // attribute otherwise, because [data-joined] would also match "false".
   for (const date of days) {
     const level = getLevel(mode, byDate[date]);
     cells.push(
-      <div
+      <button
         key={date}
+        type="button"
+        aria-label={date}
         data-date={date}
         data-mode={mode}
         data-level={level}
         data-joined={date === joinDate || undefined}
+        onClick={() => onSelect(date)}
       />
     );
   }
