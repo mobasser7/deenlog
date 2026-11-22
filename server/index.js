@@ -5,6 +5,7 @@ const cors = require('cors');
 const checkinRoutes = require('./routes/checkinRoutes');
 const entriesRoutes = require('./routes/entriesRoutes');
 const authRoutes = require('./routes/authRoutes');
+const statsRoutes = require('./routes/statsRoutes');
 
 
 
@@ -24,6 +25,7 @@ app.use(cors({
 app.use('/checkin', checkinRoutes);
 app.use('/entries', entriesRoutes);
 app.use('/auth', authRoutes);
+app.use('/stats', statsRoutes);
 
 
 app.get('/', (req, res) => {
@@ -37,4 +39,3 @@ app.get('/hello', (req, res) => {
 app.listen(port, () => {
   console.log(`Example app listening on port ${port}`);
 });
-

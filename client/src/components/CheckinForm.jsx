@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useSaveCheckin, useEntries } from '../hooks/queries';
 import { PRAYERS, QURAN_OPTIONS, SADAQAH_OPTIONS } from '../constants';
+import './Checkin.css';
 
 /**
  * Daily check-in form. Content only: the parent decides if it is shown
@@ -68,63 +69,84 @@ function CheckinFields({ entry, onCancel }) {
     saveCheckin.mutate(payload);
   }
 
+  // One message at a time: our validation first, then the server's error, then success.
+  let message = '';
+  if (formError) {
+    message = formError;
+  } else if (saveCheckin.isError) {
+    message = saveCheckin.error.message;
+  } else if (saveCheckin.isSuccess) {
+    message = 'Saved';
+  }
+
   return (
-    <form onSubmit={handleSubmit}>
-      <p>{englishDate}</p>
-      <p>{hijriDate}</p>
+    <form className="checkin-form" onSubmit={handleSubmit}>
+      <div className="date-row">
+        <p>{englishDate}</p>
+        <p>{hijriDate}</p>
+      </div>
 
       <fieldset>
         <legend>Salah</legend>
-        {PRAYERS.map(({ key, label }) => (
-          <label key={key}>
-            <input
-              type="checkbox"
-              checked={salah[key]}
-              onChange={() => togglePrayer(key)}
-            />
-            {label}
-          </label>
-        ))}
+        <div className="option-row">
+          {PRAYERS.map(({ key, label }) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={salah[key]}
+              onClick={() => togglePrayer(key)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </fieldset>
 
       <fieldset>
         <legend>Quran</legend>
-        {QURAN_OPTIONS.map(({ value, label }) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={quran === value}
-            onClick={() => setQuran((prev) => (prev === value ? null : value))}
-            style={{ fontWeight: quran === value ? 'bold' : 'normal' }} // temporary, until CSS
-          >
-            {label}
-          </button>
-        ))}
+        <div className="option-row">
+          {QURAN_OPTIONS.map(({ value, label }) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={quran === value}
+              onClick={() => setQuran((prev) => (prev === value ? null : value))}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </fieldset>
 
       <fieldset>
         <legend>Sadaqah</legend>
-        {SADAQAH_OPTIONS.map(({ value, label }) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={sadaqah === value}
-            onClick={() => setSadaqah((prev) => (prev === value ? null : value))}
-            style={{ fontWeight: sadaqah === value ? 'bold' : 'normal' }} // temporary, until CSS
-          >
-            {label}
-          </button>
-        ))}
+        <div className="option-row">
+          {SADAQAH_OPTIONS.map(({ value, label }) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={sadaqah === value}
+              onClick={() => setSadaqah((prev) => (prev === value ? null : value))}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </fieldset>
 
-      <button type="submit" disabled={saveCheckin.isPending}>
-        {saveCheckin.isPending ? 'Saving...' : 'Submit'}
-      </button>
-      <button type="button" onClick={onCancel}>Cancel</button>
+      <div className="form-actions">
+        <button type="submit" disabled={saveCheckin.isPending}>
+          {saveCheckin.isPending ? 'Saving...' : 'Submit'}
+        </button>
+        <button type="button" className="cancel-button" onClick={onCancel}>
+          Cancel
+        </button>
+      </div>
 
-      {formError && <p role="alert">{formError}</p>}
-      {saveCheckin.isError && <p role="alert">{saveCheckin.error.message}</p>}
-      {saveCheckin.isSuccess && <p>Saved</p>}
+      {/* Always in the layout, so the form does not resize when a message appears. */}
+      <p className="form-message" aria-live="polite">
+        {message}
+      </p>
     </form>
   );
 }

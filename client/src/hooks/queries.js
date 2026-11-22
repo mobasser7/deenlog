@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getMe, getEntries, login, logout, register, saveCheckin } from '../api';
+import { getMe, getEntries, login, logout, register, saveCheckin, setLike, getLikeCount } from '../api';
 
 
 export function useMe() {
@@ -13,6 +13,14 @@ export function useEntries() {
   return useQuery({
     queryKey: ['entries'],
     queryFn: getEntries,
+  });
+}
+
+/** The total number of likes, { count }. Public, so it also works when logged out. */
+export function useLikeCount() {
+  return useQuery({
+    queryKey: ['likeCount'],
+    queryFn: getLikeCount,
   });
 }
 
@@ -51,6 +59,51 @@ export function useSaveCheckin() {
     mutationFn: (entry) => saveCheckin(entry),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['entries'] });
+    },
+  });
+}
+
+/**
+ * Likes or unlikes the site. Optimistic: the cached user (the heart) and the
+ * cached like count (the number) change right away; if the request fails, both
+ * old values come back. Call it with the wanted value: mutate(true) or mutate(false).
+ */
+export function useSetLike() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (liked) => setLike(liked),
+
+    onMutate: async (liked) => {
+      // Stop running fetches from overwriting our guesses.
+      await queryClient.cancelQueries({ queryKey: ['me'] });
+      await queryClient.cancelQueries({ queryKey: ['likeCount'] });
+
+      const previousMe = queryClient.getQueryData(['me']);
+      const previousCount = queryClient.getQueryData(['likeCount']);
+
+      // +1 for a new like, -1 for a removed like, 0 if nothing really changes.
+      const wasLiked = Boolean(previousMe?.isLiked);
+      const delta = liked === wasLiked ? 0 : liked ? 1 : -1;
+
+      queryClient.setQueryData(['me'], (old) => old && { ...old, isLiked: liked });
+      queryClient.setQueryData(
+        ['likeCount'],
+        (old) => old && { ...old, count: Math.max(0, old.count + delta) },
+      );
+
+      return { previousMe, previousCount };
+    },
+
+    // Put both saved copies back when the request fails.
+    onError: (_error, _liked, context) => {
+      queryClient.setQueryData(['me'], context.previousMe);
+      queryClient.setQueryData(['likeCount'], context.previousCount);
+    },
+
+    // Success or failure: re-read both so the cache matches the server.
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['me'] });
+      queryClient.invalidateQueries({ queryKey: ['likeCount'] });
     },
   });
 }

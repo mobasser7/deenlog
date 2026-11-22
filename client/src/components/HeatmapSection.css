@@ -4,7 +4,13 @@
     padding: 16px;
   }
   
-  /* One row: mode buttons first, then the year selector. */
+  /* Controls and grid: as wide as the grid, but never wider than the section. */
+  .heatmap-block {
+    width: fit-content;
+    max-width: 100%;
+  }
+  
+  /* One row: mode buttons on the left, the year selector on the right. */
   .heatmap-controls {
     display: flex;
     flex-wrap: wrap;
@@ -23,11 +29,13 @@
     font-weight: bold;
   }
   
-  /* Arrows next to the year number. */
+  /* Arrows next to the year number. margin-left: auto pushes it to the right
+     end of the row, even when the row wraps on a narrow screen. */
   .year-nav {
     display: flex;
     align-items: center;
     gap: 12px;
+    margin-left: auto;
   }
   
   .year-nav h3 {

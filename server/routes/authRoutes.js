@@ -8,5 +8,6 @@ router.post('/register', authController.register);
 router.post('/login', authController.login)
 router.post ('/logout', authController.logout)
 router.get('/me', cookieAuth, authController.me)
+router.put('/me/like', cookieAuth, authController.setLike)
 
 module.exports = router;

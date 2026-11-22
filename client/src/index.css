@@ -1,55 +1,88 @@
-/* Theme colors. Light is the default; dark applies when the user picks it,
-   or when the computer is in dark mode and the user has not picked a theme. */
+/* Theme colors. These are the light values, used only when data-theme="light".
+   Dark is the default: it applies when data-theme="dark" or when no theme is set. */
    :root {
     color-scheme: light;
     --bg: #ffffff;
     --text: #1f2328;
     --muted: #656d76;
     --border: #d0d7de;
-    --button-bg: #f6f8fa;
     --blank: #ebedf0;
+    --box-border: #000000; /* thin border on heatmap boxes */
+    --accent: #1a7f37; /* selected buttons and the app title */
+  
+    /* The darkest green: 5 prayers, top Quran level, top Sadaqah level. */
+    --top-green: #216e39;
+  
+    /* Fonts. Primary: all main text. Secondary: the old system font, used for small labels. */
+    --font-primary: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-secondary: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  
+    /* Page width and side margin. The width fits the heatmap grid at its largest
+       cell size (14px); the margin grows with the screen from 8px to 16px. */
+    --page-width: 992px;
+    --page-margin: clamp(8px, 2vw, 16px);
+  
+    /* Space above and below the greeting row: 12px on phones up to 24px on wide screens. */
+    --row-space: clamp(12px, 3vw, 24px);
+  
+    /* Side padding of buttons: 6px on phones up to 14px on wide screens. */
+    --button-pad-x: clamp(6px, 2vw, 14px);
   }
   
-  :root[data-theme="dark"] {
+  /* Dark theme (the default). */
+  :root[data-theme="dark"],
+  :root:not([data-theme]) {
     color-scheme: dark;
-    --bg: #0d1117;
+    --bg: #000000;
     --text: #e6edf3;
     --muted: #8b949e;
     --border: #30363d;
-    --button-bg: #21262d;
     --blank: #161b22;
+    --box-border: #ffffff;
+    --accent: #39d353;
   }
   
-  /* Same dark colors as above, for 'system' mode. Keep the two blocks in sync. */
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme]) {
-      color-scheme: dark;
-      --bg: #0d1117;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --border: #30363d;
-      --button-bg: #21262d;
-      --blank: #161b22;
-    }
-  }
-  
+  /* Primary text: Inter, 18px, bold. Everything inherits this unless a rule below says otherwise. */
   body {
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-family: var(--font-primary);
+    font-size: 18px;
+    font-weight: 700;
     line-height: 1.5;
   }
   
-  /* Page layout: header on top, everything else indented. */
-  #root > header {
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--border);
+  /* Page layout: one centered column, as wide as the heatmap grid.
+     On screens narrower than the column, it shrinks and keeps the side margin. */
+  #root {
+    width: min(var(--page-width), 100% - 2 * var(--page-margin));
+    margin-inline: auto;
   }
   
-  #root > *:not(header) {
-    margin-left: 16px;
-    margin-right: 16px;
+  /* The header lines up with the content. */
+  #root > header {
+    padding: 12px 0;
+  }
+  
+  /* The app title uses the same green as selected buttons. */
+  #root > header h1 {
+    color: var(--accent);
+  }
+  
+  /* The heatmap section sizes itself from the column width, so it needs no side padding.
+     No top padding either: the space above it comes from the greeting row's margin. */
+  #root .heatmap-section {
+    padding-left: 0;
+    padding-right: 0;
+    padding-top: 0;
+  }
+  
+  /* Month and weekday names around the heatmap: small, normal weight, secondary font.
+     They must stay small to fit above and beside the boxes. */
+  #root .heatmap-frame {
+    font-family: var(--font-secondary);
+    font-weight: 400;
   }
   
   /* Title on the left, actions on the right. Also used by the modal header. */
@@ -70,20 +103,32 @@
     gap: 12px;
   }
   
-  /* Buttons. Heatmap boxes override this with more specific rules. */
+  /* Buttons: text only, no background or border. Heatmap boxes override this
+     with their own border and level colors. */
   button {
     font: inherit;
     color: inherit;
-    background: var(--button-bg);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 4px 10px;
+    background: none;
+    border: none;
+    padding: 4px var(--button-pad-x);
     cursor: pointer;
   }
   
   button:disabled {
     opacity: 0.5;
     cursor: default;
+  }
+  
+  /* Selected toggle (mode picker, Quran and Sadaqah choices): green text. */
+  button[aria-pressed="true"] {
+    color: var(--accent);
+  }
+  
+  /* Form fields use the same font as the page instead of the browser default. */
+  input,
+  select,
+  textarea {
+    font: inherit;
   }
   
   /* User menu dropdown. */
@@ -130,4 +175,26 @@
   input,
   select {
     accent-color: #39d353;
+  }
+  
+  /* Greeting on the left end, Check In button on the right end.
+     A long name wraps onto a second line instead of pushing the button off screen.
+     Equal space above (under the header) and below (above the heatmap). */
+  .greeting-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: var(--row-space);
+    margin-bottom: var(--row-space);
+  }
+  
+  .greeting-row p {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  
+  .greeting-row button {
+    flex-shrink: 0;
   }

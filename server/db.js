@@ -24,7 +24,8 @@ db.exec(`
     email TEXT NOT NULL UNIQUE,
     display_name TEXT NOT NULL CHECK (length(display_name) <= 40),
     password_hash TEXT NOT NULL,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    is_liked INTEGER NOT NULL DEFAULT 0
   )
 `);
 

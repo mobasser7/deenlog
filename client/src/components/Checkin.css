@@ -1,0 +1,92 @@
+/* Red for Cancel and the modal's Close button: darker in light mode, lighter in dark mode. */
+:root {
+    --danger: #cf222e;
+  }
+  
+  :root[data-theme="dark"],
+  :root:not([data-theme]) {
+    --danger: #ff7b72;
+  }
+  
+  /* Modal header row: "Today's Log" on the left, Close on the right. */
+  dialog > header button {
+    color: var(--danger);
+  }
+  
+  /* Dates: English on the left end, Hijri on the right end. Each takes at most 40%
+     of the row, so a long date wraps inside its own half.
+     margin-top: space between the modal header row and the dates. */
+  .checkin-form .date-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  
+  .checkin-form .date-row p {
+    margin: 0;
+    max-width: 40%;
+    overflow-wrap: anywhere;
+  }
+  
+  .checkin-form .date-row p:last-child {
+    text-align: right;
+  }
+  
+  /* Each group (Salah, Quran, Sadaqah) is a block with a thin rounded border:
+     the title on one line, the options on the next. */
+  .checkin-form fieldset {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+    margin: 12px 0 0;
+    min-width: 0; /* lets the option row scroll instead of stretching the form */
+  }
+  
+  /* A floated legend sits inside the block instead of cutting into the border line.
+     The options row after it clears the float, so it starts on the next line. */
+  .checkin-form legend {
+    float: left;
+    width: 100%;
+    padding: 0;
+    margin-bottom: 4px;
+  }
+  
+  .checkin-form legend + .option-row {
+    clear: both;
+  }
+  
+  /* Options stay on one line and scroll sideways when they do not fit. */
+  .option-row {
+    display: flex;
+    overflow-x: auto;
+  }
+  
+  .option-row button {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  
+  /* The first option lines up with the title above it. */
+  .option-row button:first-child {
+    padding-left: 0;
+  }
+  
+  /* Submit and Cancel: spread evenly across the row. */
+  .checkin-form .form-actions {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 16px;
+  }
+  
+  .checkin-form .cancel-button {
+    color: var(--danger);
+  }
+  
+  /* Reserved line for "Saved" or an error. min-height is one line of text. */
+  .checkin-form .form-message {
+    margin: 12px 0 0;
+    min-height: 1.5em;
+    text-align: center;
+  }

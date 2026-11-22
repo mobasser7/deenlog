@@ -1,6 +1,6 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const { createUser, findUserByEmail, findUserById } = require('../models/userModel');
+const { createUser, findUserByEmail, findUserById, setLiked } = require('../models/userModel');
 
 
 function emailPassCheck(body) {
@@ -114,7 +114,34 @@ function me(req, res) {
       return res.status(404).json({ error: 'User not found' });
     }
   
-    return res.json({ id: user.id, email: user.email, displayName: user.display_name, createdAt: user.created_at });
+    return res.json({
+      id: user.id,
+      email: user.email,
+      displayName: user.display_name,
+      createdAt: user.created_at,
+      isLiked: Boolean(user.is_liked), // the database stores 0/1
+    });
   }
 
-module.exports = { register, login, logout, me };
+/**
+ * Sets whether the logged-in user liked the site. The page sends the wanted
+ * value ({ liked: true } or { liked: false }), so repeating a request is safe.
+ */
+function setLike(req, res) {
+  const liked = req.body?.liked;
+  if (typeof liked !== 'boolean') {
+    return res.status(400).json({ error: 'liked must be true or false' });
+  }
+
+  try {
+    const found = setLiked(req.userId, liked);
+    if (!found) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+    return res.json({ isLiked: liked });
+  } catch {
+    return res.status(500).json({ error: 'Something went wrong' });
+  }
+}
+
+module.exports = { register, login, logout, me, setLike };

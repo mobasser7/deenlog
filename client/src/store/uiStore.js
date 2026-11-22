@@ -2,19 +2,17 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 /**
- * UI choices that should survive a reload. Server data stays in TanStack Query.
- * - mode: what the heatmap shows ('salah' | 'quran' | 'sadaqah')
- * - theme: 'system' follows the computer's setting, or 'light' | 'dark'
+ * UI preferences, saved in localStorage under 'deenlog-ui'.
+ * theme: 'dark' (default) or 'light'.
  */
 export const useUiStore = create(
   persist(
     (set) => ({
       mode: 'salah',
       setMode: (mode) => set({ mode }),
-
-      theme: 'system',
+      theme: 'dark',
       setTheme: (theme) => set({ theme }),
     }),
-    { name: 'deenlog-ui' }
-  )
+    { name: 'deenlog-ui' },
+  ),
 );

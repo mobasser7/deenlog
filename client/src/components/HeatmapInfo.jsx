@@ -54,7 +54,7 @@ export default function HeatmapInfo({ mode, selectedDate }) {
         <div className="info-group">
           {lines.length > 0
             ? lines.map((line) => <p key={line}>{line}</p>)
-            : <p>No check-in</p>}
+            : <p>No logs were added</p>}
         </div>
       </div>
     );

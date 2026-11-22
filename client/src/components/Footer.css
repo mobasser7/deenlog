@@ -1,0 +1,117 @@
+/* Page-level: the page is at least as tall as the screen, and the footer's
+   auto top margin pushes it to the bottom when the content is short.
+   When the content is tall, the footer simply follows it. */
+   #root {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh; /* phones: ignores the address bar */
+  }
+  
+  /* Footer text: 14px on wide screens, shrinking smoothly down to 10px on phones. */
+  .footer {
+    margin-top: auto;
+    padding-bottom: 8px;
+    font-size: clamp(10px, 2.8vw, 14px);
+    line-height: 1.3;
+  }
+  
+  .footer p {
+    margin: 0;
+  }
+  
+  /* Row 1: the hadith and its link flow as one paragraph, left aligned.
+     The thin line under it separates it from row 2. */
+  .footer-hadith {
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  
+  /* The link keeps the normal text color, also after it has been visited. */
+  .footer-hadith a,
+  .footer-hadith a:visited {
+    color: var(--text);
+  }
+  
+  /* Row 2 is a size container: its text sizes itself from the row's width
+     (cqw = 1% of the row width). The two parts are as tall as the tallest one
+     (the like part, because of the heart), and are spread with equal space at
+     both ends and between them. */
+  .footer-row {
+    display: flex;
+    justify-content: space-evenly;
+    padding-top: 12px;
+    container-type: inline-size;
+  }
+  
+  /* Each part is a column with its content pinned to the bottom, so the last
+     lines of both sit on the same level. padding-bottom is the small
+     space under them. */
+  .footer-rights,
+  .footer-like {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-bottom: 4px;
+  }
+  
+  /* The copyright text is left aligned inside its own box. */
+  .footer-rights {
+    flex: 0 1 30%;
+    max-width: 30%;
+    text-align: left;
+  }
+  
+  /* The like part is wider because its message is long. Its content is centered. */
+  .footer-like {
+    flex: 0 1 40%;
+    max-width: 40%;
+    text-align: center;
+  }
+  
+  /* Every line in both parts, and the like number, uses the same size,
+     always. It never goes above the normal footer size, and 2cqw is small enough
+     for the longest like message to fit on one line in its 40% box. If a very
+     long error text still does not fit, it is cut with "...". */
+  .footer-row p,
+  .like-count {
+    font-size: min(1em, 2cqw);
+  }
+  
+  .footer-row p {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  
+  /* Heart and like count: one centered line, the number on the right.
+     The gap is the whole space between them: 3px plus 3px to 7px that grows
+     with the screen width. */
+  .like-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(3px + clamp(3px, 1vw, 7px));
+  }
+  
+  /* The number uses the normal text color: white in dark mode, dark gray in
+     light mode. */
+  .like-count {
+    line-height: 1;
+    color: var(--text);
+  }
+  
+  /* Heart button: no extra space around it (the row gap does the spacing). */
+  .like-button {
+    padding: 0;
+  }
+  
+  /* The heart is 1.7 times the text size and shrinks with it (same size rule as
+     the text above). It also replaces the fixed 24px in the svg tag. An svg sits
+     on the text baseline by default, so display: block removes the small gap
+     below it. */
+  .like-button svg {
+    display: block;
+    width: calc(min(1em, 2cqw) * 1.7);
+    height: calc(min(1em, 2cqw) * 1.7);
+  }

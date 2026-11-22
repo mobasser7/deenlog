@@ -23,7 +23,7 @@ export default function CheckinModal() {
 
   return (
     <>
-      <button type="button" onClick={openModal}>Check In</button>
+      <button type="button" onClick={openModal}>Add today's log</button>
 
       {/* onClose fires for close(), Esc, and any other way of closing. */}
       <dialog ref={dialogRef} onClose={() => setIsOpen(false)}>

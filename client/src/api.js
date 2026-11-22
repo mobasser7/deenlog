@@ -46,3 +46,8 @@ export function saveCheckin(entry) {
     });
     
   }
+
+export const setLike = (liked) => request('/auth/me/like', { method: 'PUT', body: { liked } });
+
+// Public: the total number of likes, { count }.
+export const getLikeCount = () => request('/stats/likes');

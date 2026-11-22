@@ -54,39 +54,41 @@
     width: max-content;
   }
   
-  /* Day boxes are buttons: remove the default border and padding. */
+  /* Day boxes are buttons: no padding, and a thin border (black in light mode,
+     white in dark mode). The border sits inside the box size. */
   .heatmap > button {
-    border: 0;
+    border: 1px solid var(--box-border);
     padding: 0;
     border-radius: calc(var(--cell) * 0.2);
     cursor: pointer;
   }
   
-  /* Colors apply to any element with these data- attributes: heatmap boxes and legend swatches. */
+  /* Colors apply to any element with these data- attributes: heatmap boxes and legend swatches.
+     In every mode, a higher level is a darker green. The top level is --top-green. */
   
   /* Blank box: a day with nothing logged. */
   [data-level="0"] {
     background: var(--blank);
   }
   
-  /* Salah: 0-5 prayers. */
+  /* Salah: 0-5 prayers. Red, orange and yellow for 1-3, then bright green (4), dark green (5). */
   [data-mode="salah"][data-level="1"] { background: #e5534b; }
   [data-mode="salah"][data-level="2"] { background: #f0883e; }
   [data-mode="salah"][data-level="3"] { background: #e3c035; }
-  [data-mode="salah"][data-level="4"] { background: #216e39; }
-  [data-mode="salah"][data-level="5"] { background: #39d353; }
+  [data-mode="salah"][data-level="4"] { background: #39d353; }
+  [data-mode="salah"][data-level="5"] { background: var(--top-green); }
   
-  /* Quran: pale green to bright green. */
-  [data-mode="quran"][data-level="1"] { background: #d9f2d0; }
-  [data-mode="quran"][data-level="2"] { background: #aee5a0; }
-  [data-mode="quran"][data-level="3"] { background: #7fd56f; }
-  [data-mode="quran"][data-level="4"] { background: #4fc43f; }
-  [data-mode="quran"][data-level="5"] { background: #22b81f; }
+  /* Quran: five greens, pale to dark. */
+  [data-mode="quran"][data-level="1"] { background: #c9f2c7; }
+  [data-mode="quran"][data-level="2"] { background: #8fdc93; }
+  [data-mode="quran"][data-level="3"] { background: #57c26a; }
+  [data-mode="quran"][data-level="4"] { background: #2f9e4f; }
+  [data-mode="quran"][data-level="5"] { background: var(--top-green); }
   
-  /* Sadaqah: three shades. */
-  [data-mode="sadaqah"][data-level="1"] { background: #a6e3a1; }
-  [data-mode="sadaqah"][data-level="2"] { background: #5ccb62; }
-  [data-mode="sadaqah"][data-level="3"] { background: #22b84c; }
+  /* Sadaqah: three greens, pale to dark. */
+  [data-mode="sadaqah"][data-level="1"] { background: #b4ebb9; }
+  [data-mode="sadaqah"][data-level="2"] { background: #4cb866; }
+  [data-mode="sadaqah"][data-level="3"] { background: var(--top-green); }
   
   /* The day the user joined: one box in its own color, whatever its level.
      Keep this after the level colors so it wins. */
@@ -94,11 +96,12 @@
     background: #4c8dff;
   }
   
-  /* Legend: a small square next to its label. */
+  /* Legend: a small square next to its label, with the same border as the boxes. */
   .swatch {
     display: inline-block;
     width: 12px;
     height: 12px;
+    border: 1px solid var(--box-border);
     border-radius: 2px;
   }
   
