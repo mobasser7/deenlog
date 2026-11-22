@@ -1,30 +1,6 @@
 import { useState } from 'react';
 import { useSaveCheckin, useEntries } from '../hooks/queries';
-
-// Keys match what the server accepts; labels are what the user sees.
-const PRAYERS = [
-  { key: 'fajr', label: 'Fajr' },
-  { key: 'dhuhr', label: 'Dhuhr' },
-  { key: 'asr', label: 'Asr' },
-  { key: 'maghrib', label: 'Maghrib' },
-  { key: 'isha', label: 'Isha' },
-];
-
-// Values are the only ones the server accepts.
-const QURAN_OPTIONS = [
-  { value: '1page', label: '1 page' },
-  { value: '5pages', label: '5 pages' },
-  { value: '10pages', label: '10 pages' },
-  { value: '1juz', label: '1 juz' },
-  { value: 'morethan1juz', label: 'More than 1 juz' },
-];
-
-// Same rule: only these values pass server validation.
-const SADAQAH_OPTIONS = [
-  { value: 'small', label: 'Small' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'large', label: 'Large' },
-];
+import { PRAYERS, QURAN_OPTIONS, SADAQAH_OPTIONS } from '../constants';
 
 /**
  * Daily check-in form. Content only: the parent decides if it is shown

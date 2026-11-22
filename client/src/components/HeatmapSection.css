@@ -1,9 +1,27 @@
-/* Arrows next to the year number. */
-.year-nav {
+/* One row: mode buttons first, then the year selector. */
+.heatmap-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 8px;
+  }
+  
+  .mode-picker {
+    display: flex;
+    gap: 8px;
+  }
+  
+  /* The active mode. */
+  .mode-picker button[aria-pressed="true"] {
+    font-weight: bold;
+  }
+  
+  /* Arrows next to the year number. */
+  .year-nav {
     display: flex;
     align-items: center;
     gap: 12px;
-    margin-bottom: 8px;
   }
   
   .year-nav h3 {
