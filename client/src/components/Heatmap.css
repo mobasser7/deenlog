@@ -13,6 +13,7 @@
     width: max-content;
     max-width: 100%;
     overflow-x: auto;
+    padding-bottom: 12px; /* room for the scrollbar under the last row */
     font-size: 11px;
     line-height: 1;
     color: var(--muted);
@@ -112,4 +113,36 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
+  }
+  
+  /* Space between the legend row and the "Joined" row. */
+  .legend-items + .legend-items {
+    margin-top: 8px;
+  }
+  
+  /* Info area under the heatmap. Gaps scale with the screen width:
+     --group-gap: above the area and between groups (16px on wide screens).
+     --row-gap: between rows inside a group (4px on wide screens). */
+  .heatmap-info {
+    --group-gap: clamp(8px, 2vw, 16px);
+    --row-gap: clamp(1px, 0.5vw, 4px);
+  
+    margin-top: var(--group-gap);
+  }
+  
+  .heatmap-info p {
+    margin: 0;
+  }
+  
+  .info-group + .info-group {
+    margin-top: var(--group-gap);
+  }
+  
+  .info-group p + p {
+    margin-top: var(--row-gap);
+  }
+  
+  /* Legend: same gap between the title and the first row. */
+  .heatmap-info p + .legend-items {
+    margin-top: var(--group-gap);
   }

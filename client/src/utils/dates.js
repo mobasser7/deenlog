@@ -34,20 +34,22 @@ export function getYearDays(year) {
   }
   
   /**
-   * Label for one day: English and Hijri date, comma separated.
+   * One day as two labels: the English date and the Hijri date.
    * Builds the Date from its parts, because new Date('YYYY-MM-DD') is read
    * as UTC and shows the previous day in timezones behind UTC.
    *
    * @param {string} dateKey - local 'YYYY-MM-DD'
-   * @returns {string} e.g. 'November 20, 2026, Jumada I 9, 1448 AH'
+   * @returns {{ english: string, hijri: string }}
+   *   e.g. { english: 'November 20, 2026', hijri: 'Jumada I 9, 1448 AH' }
    */
-  export function formatDayLabel(dateKey) {
+  export function formatDayLabels(dateKey) {
     const [year, month, day] = dateKey.split('-').map(Number);
     const date = new Date(year, month - 1, day); // local midnight; month is 0-based
   
     const options = { month: 'long', day: 'numeric', year: 'numeric' };
-    const english = date.toLocaleDateString('en-US', options);
-    const hijri = date.toLocaleDateString('en-US-u-ca-islamic-umalqura', options);
   
-    return `${english}, ${hijri}`;
+    return {
+      english: date.toLocaleDateString('en-US', options),
+      hijri: date.toLocaleDateString('en-US-u-ca-islamic-umalqura', options),
+    };
   }
