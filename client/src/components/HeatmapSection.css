@@ -1,0 +1,17 @@
+/* Arrows next to the year number. */
+.year-nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  
+  .year-nav h3 {
+    margin: 0;
+  }
+  
+  /* Arrows at the first or last year. */
+  .heatmap-section button:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
