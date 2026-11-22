@@ -20,7 +20,7 @@
   
   /* Blank box: a day with nothing logged. */
   [data-level="0"] {
-    background: #ebedf0;
+    background: var(--blank);
   }
   
   /* Salah: 0-5 prayers. */
