@@ -2,10 +2,9 @@ import { useMe } from './hooks/queries';
 import AuthForm from './components/AuthForm';
 import Header from './components/Header';
 import CheckinModal from './components/CheckinModal';
-
+import Heatmap from './components/Heatmap';
 
 export default function App() {
-
   const { data, isPending, isError } = useMe();
 
   let content;
@@ -16,6 +15,7 @@ export default function App() {
       <>
         <p>Hello, {data.displayName}</p>
         <CheckinModal />
+        <Heatmap year={new Date().getFullYear()} mode="salah" />
       </>
     );
   }
