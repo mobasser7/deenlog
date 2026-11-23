@@ -11,6 +11,8 @@ const selectById = db.prepare('SELECT id, email, display_name, created_at, is_li
 
 const updateLiked = db.prepare('UPDATE users SET is_liked = ? WHERE id = ?');
 
+const updateName = db.prepare('UPDATE users SET display_name = ? WHERE id = ?');
+
 const selectLikeCount = db.prepare('SELECT COUNT(*) AS count FROM users WHERE is_liked = 1');
 
 function createUser(email, displayName, passwordHash) {
@@ -35,9 +37,22 @@ function setLiked(id, liked) {
   return info.changes > 0;
 }
 
+/** Saves a new display name. Returns true if a user row was updated. */
+function updateDisplayName(id, displayName) {
+  const info = updateName.run(displayName, id);
+  return info.changes > 0;
+}
+
 /** How many users have liked the site. COUNT(*) always returns one row. */
 function countLikes() {
   return selectLikeCount.get().count;
 }
 
-module.exports = { createUser, findUserByEmail, findUserById, setLiked, countLikes };
+module.exports = {
+  createUser,
+  findUserByEmail,
+  findUserById,
+  setLiked,
+  updateDisplayName,
+  countLikes,
+};

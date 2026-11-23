@@ -70,21 +70,6 @@
     color: var(--accent);
   }
   
-  /* The heatmap section sizes itself from the column width, so it needs no side padding.
-     No top padding either: the space above it comes from the greeting row's margin. */
-  #root .heatmap-section {
-    padding-left: 0;
-    padding-right: 0;
-    padding-top: 0;
-  }
-  
-  /* Month and weekday names around the heatmap: small, normal weight, secondary font.
-     They must stay small to fit above and beside the boxes. */
-  #root .heatmap-frame {
-    font-family: var(--font-secondary);
-    font-weight: 400;
-  }
-  
   /* Title on the left, actions on the right. Also used by the modal header. */
   header {
     display: flex;
@@ -177,8 +162,10 @@
     accent-color: #39d353;
   }
   
-  /* Greeting on the left end, Check In button on the right end.
-     A long name wraps onto a second line instead of pushing the button off screen.
+  /* Greeting on the left end, Check In button on the right end, always on one
+     row. The row is a size container: the text sizes itself from the row's width
+     (cqw = 1% of the row width), never above the normal 18px. A very long name is
+     cut with "..." instead of wrapping.
      Equal space above (under the header) and below (above the heatmap). */
   .greeting-row {
     display: flex;
@@ -187,12 +174,20 @@
     gap: 12px;
     margin-top: var(--row-space);
     margin-bottom: var(--row-space);
+    container-type: inline-size;
+  }
+  
+  .greeting-row p,
+  .greeting-row button {
+    font-size: min(18px, 3.5cqw);
+    white-space: nowrap;
   }
   
   .greeting-row p {
     margin: 0;
     min-width: 0;
-    overflow-wrap: anywhere;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   
   .greeting-row button {

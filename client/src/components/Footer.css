@@ -57,25 +57,25 @@
   
   /* The copyright text is left aligned inside its own box. */
   .footer-rights {
-    flex: 0 1 30%;
-    max-width: 30%;
+    flex: 0 1 40%;
+    max-width: 40%;
     text-align: left;
   }
   
   /* The like part is wider because its message is long. Its content is centered. */
   .footer-like {
-    flex: 0 1 40%;
-    max-width: 40%;
+    flex: 0 1 54%;
+    max-width: 54%;
     text-align: center;
   }
   
   /* Every line in both parts, and the like number, uses the same size,
-     always. It never goes above the normal footer size, and 2cqw is small enough
-     for the longest like message to fit on one line in its 40% box. If a very
+     always. It never goes above the normal footer size, and 2.8cqw is small enough
+     for the longest like message to fit on one line in its 54% box. If a very
      long error text still does not fit, it is cut with "...". */
   .footer-row p,
   .like-count {
-    font-size: min(1em, 2cqw);
+    font-size: min(1em, 2.8cqw);
   }
   
   .footer-row p {
@@ -112,6 +112,6 @@
      below it. */
   .like-button svg {
     display: block;
-    width: calc(min(1em, 2cqw) * 1.7);
-    height: calc(min(1em, 2cqw) * 1.7);
+    width: calc(min(1em, 2.8cqw) * 1.7);
+    height: calc(min(1em, 2.8cqw) * 1.7);
   }

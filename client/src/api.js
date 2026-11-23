@@ -51,3 +51,6 @@ export const setLike = (liked) => request('/auth/me/like', { method: 'PUT', body
 
 // Public: the total number of likes, { count }.
 export const getLikeCount = () => request('/stats/likes');
+
+export const updateName = (displayName) => request('/auth/me', { method: 'PATCH', body: { displayName } });
+

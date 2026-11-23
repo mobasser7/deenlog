@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getMe, getEntries, login, logout, register, saveCheckin, setLike, getLikeCount } from '../api';
+import { getMe, getEntries, login, logout, register, saveCheckin, setLike, getLikeCount, updateName } from '../api';
 
 
 export function useMe() {
@@ -59,6 +59,20 @@ export function useSaveCheckin() {
     mutationFn: (entry) => saveCheckin(entry),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['entries'] });
+    },
+  });
+}
+
+/**
+ * Changes the display name. On success the cached user gets the name the server
+ * saved, so the greeting and the menu update without another request.
+ */
+export function useUpdateName() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (displayName) => updateName(displayName),
+    onSuccess: (data) => {
+      queryClient.setQueryData(['me'], (old) => old && { ...old, displayName: data.displayName });
     },
   });
 }

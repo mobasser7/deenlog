@@ -1,9 +1,9 @@
 /* Frame: month names on top, weekday names on the left, the grid in the middle.
-   --cell scales with the page width (about 68 cell-widths fit all 54 columns and
-   gaps, after leaving room for the weekday labels), stays between 9px and 14px,
-   and the gap and radius follow it. If the page is narrower, the frame scrolls. */
+   --cell is a fixed 14px on every screen, and the gap follows it. When the page
+   is narrower than the grid, the frame scrolls sideways.
+   The labels are small and light, in the secondary font. */
    .heatmap-frame {
-    --cell: clamp(9px, calc((100cqw - 40px) / 68), 14px);
+    --cell: 14px;
     --gap: calc(var(--cell) * 0.25);
   
     display: grid;
@@ -14,7 +14,9 @@
     max-width: 100%;
     overflow-x: auto;
     padding-bottom: 12px; /* room for the scrollbar under the last row */
+    font-family: var(--font-secondary);
     font-size: 11px;
+    font-weight: 400;
     line-height: 1;
     color: var(--muted);
   }

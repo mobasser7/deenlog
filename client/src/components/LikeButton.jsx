@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useMe, useSetLike, useLikeCount } from '../hooks/queries';
 
 // The number only shows from this many likes up. Set to 0 to see it while testing.
-const MIN_COUNT_TO_SHOW = 0;
+const MIN_COUNT_TO_SHOW = 100;
 
 /**
  * Heart and like count on one line, with a line of text under them. The heart

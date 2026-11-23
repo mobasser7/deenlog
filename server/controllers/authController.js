@@ -1,6 +1,12 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const { createUser, findUserByEmail, findUserById, setLiked } = require('../models/userModel');
+const {
+  createUser,
+  findUserByEmail,
+  findUserById,
+  setLiked,
+  updateDisplayName,
+} = require('../models/userModel');
 
 
 function emailPassCheck(body) {
@@ -29,6 +35,21 @@ function emailPassCheck(body) {
   return { cleanEmail, password };
 }
 
+/** Shared by register and updateName, so the name rules live in one place. */
+function checkDisplayName(value) {
+  if (typeof value !== 'string') {
+    return { error: 'Display name is required' };
+  }
+
+  // Trim first, so spaces around the name do not count toward the length.
+  const cleanDisplayName = value.trim();
+  if (cleanDisplayName.length < 2 || cleanDisplayName.length > 40) {
+    return { error: 'Name must be 2 to 40 characters long' };
+  }
+
+  return { cleanDisplayName };
+}
+
 async function register(req, res) {
   const checked = emailPassCheck(req.body);
   if (checked.error) {
@@ -36,15 +57,11 @@ async function register(req, res) {
   }
   const { cleanEmail, password } = checked;
 
-  const displayName = req.body?.displayName;
-  if (typeof displayName !== 'string') {
-    return res.status(400).json({ error: 'Display name is required' });
+  const checkedName = checkDisplayName(req.body?.displayName);
+  if (checkedName.error) {
+    return res.status(400).json({ error: checkedName.error });
   }
-
-  const cleanDisplayName = displayName.trim();
-  if (cleanDisplayName.length < 2 || cleanDisplayName.length > 40) {
-    return res.status(400).json({ error: 'Name must be 2 to 40 characters long' });
-  }
+  const { cleanDisplayName } = checkedName;
 
   try {
     const existing = findUserByEmail(cleanEmail);
@@ -124,6 +141,28 @@ function me(req, res) {
   }
 
 /**
+ * Changes the logged-in user's display name. The user id comes from the
+ * verified token (req.userId), never from the request body.
+ */
+function updateName(req, res) {
+  const checked = checkDisplayName(req.body?.displayName);
+  if (checked.error) {
+    return res.status(400).json({ error: checked.error });
+  }
+  const { cleanDisplayName } = checked;
+
+  try {
+    const found = updateDisplayName(req.userId, cleanDisplayName);
+    if (!found) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+    return res.json({ displayName: cleanDisplayName });
+  } catch {
+    return res.status(500).json({ error: 'Something went wrong' });
+  }
+}
+
+/**
  * Sets whether the logged-in user liked the site. The page sends the wanted
  * value ({ liked: true } or { liked: false }), so repeating a request is safe.
  */
@@ -144,4 +183,4 @@ function setLike(req, res) {
   }
 }
 
-module.exports = { register, login, logout, me, setLike };
+module.exports = { register, login, logout, me, updateName, setLike };
