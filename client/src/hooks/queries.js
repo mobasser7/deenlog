@@ -46,10 +46,12 @@ export function useLogout() {
 }
 
 export function useRegister() {
+  
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: ({ email, password, displayName }) => register(email, password, displayName),
-
+    onSuccess:() =>{ queryClient.invalidateQueries({ queryKey: ['me'] })},
   });
 }
 

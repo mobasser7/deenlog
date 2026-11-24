@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useLogin, useRegister } from '../hooks/queries';
+import './AuthForm.css';
 
 export default function AuthForm() {
   const login = useLogin();
@@ -9,15 +10,16 @@ export default function AuthForm() {
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [mode, setMode] = useState('login'); // 'login' or 'register'
+  const [showPassword, setShowPassword] = useState(false);
 
   // Both hooks must always be called, so pick the one that matches the mode here.
   const active = mode === 'login' ? login : register;
 
-  function toggleMode() {
+  function switchMode(nextMode) {
     // Clear any old error so it does not follow the user to the other mode.
     login.reset();
     register.reset();
-    setMode(mode === 'login' ? 'register' : 'login');
+    setMode(nextMode);
   }
 
   function handleSubmit(e) {
@@ -25,24 +27,30 @@ export default function AuthForm() {
 
     if (mode === 'register') {
       register.mutate(
-        { email, password, displayName },
-        {
-          // Account created: sign in with the same details.
-          onSuccess: () => login.mutate({ email, password }),
-        }
-      );
+        { email, password, displayName },);
     } else {
       login.mutate({ email, password });
     }
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      {mode === 'register' ? <h2>Create an account</h2> : <h2>Login</h2>}
-
-      <button type="button" onClick={toggleMode}>
-        {mode === 'login' ? 'Switch to Register' : 'Switch to Login'}
-      </button>
+    <form className="auth-form" onSubmit={handleSubmit}>
+      <div className="auth-modes">
+        <button
+          type="button"
+          aria-pressed={mode === 'login'}
+          onClick={() => switchMode('login')}
+        >
+          Login
+        </button>
+        <button
+          type="button"
+          aria-pressed={mode === 'register'}
+          onClick={() => switchMode('register')}
+        >
+          Register
+        </button>
+      </div>
 
       <input
         type="email"
@@ -54,16 +62,25 @@ export default function AuthForm() {
         required
       />
 
-      <input
-        type="password"
-        name="password"
-        placeholder="Password"
-        autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-        minLength={8}
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        required
-      />
+      <div className="password-field">
+        <input
+          type={showPassword ? 'text' : 'password'}
+          name="password"
+          placeholder="Password"
+          autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+          minLength={8}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
+        <button
+          type="button"
+          aria-label={showPassword ? 'Hide password' : 'Show password'}
+          onClick={() => setShowPassword(!showPassword)}
+        >
+          {showPassword ? 'Hide' : 'Show'}
+        </button>
+      </div>
 
       {mode === 'register' && (
         <input
@@ -87,7 +104,7 @@ export default function AuthForm() {
             : 'Login'}
       </button>
 
-      {active.isError && <p>{active.error.message}</p>}
+      {active.isError && <p className="auth-error">{active.error.message}</p>}
     </form>
   );
 }

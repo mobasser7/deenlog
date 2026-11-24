@@ -1,0 +1,65 @@
+/* Login / register form: a narrow column, up to 360px wide, shrinking with the
+   page on small screens. Auto margins on all sides center it horizontally and
+   vertically in the space between the header and the bottom of the screen
+   (the page column is a flex column that fills the screen height).
+   The padding keeps a gap under the header when the screen is very short. */
+   .auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: min(360px, 100%);
+    margin: auto;
+    padding-block: var(--row-space);
+  }
+  
+  /* Login | Register picker. The selected one is green (global aria-pressed rule). */
+  .auth-modes {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  
+  /* Thin rounded box border on every field. */
+  .auth-form input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px 12px;
+    background: transparent;
+    color: inherit;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  
+  .auth-form input::placeholder {
+    color: var(--muted);
+  }
+  
+  /* Show / Hide sits inside the password field, at the right end.
+     The input gets extra right padding so typed text never goes under the button. */
+  .password-field {
+    position: relative;
+  }
+  
+  .password-field input {
+    padding-right: 72px;
+  }
+  
+  .password-field button {
+    position: absolute;
+    top: 50%;
+    right: 4px;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 14px;
+  }
+  
+  /* Submit button: text only like every other button, kept at the left edge. */
+  .auth-form > button[type="submit"] {
+    align-self: flex-start;
+    padding-left: 0;
+  }
+  
+  .auth-error {
+    margin: 0;
+    color: var(--danger, #e5534b);
+  }

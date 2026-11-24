@@ -8,6 +8,17 @@ const {
   updateDisplayName,
 } = require('../models/userModel');
 
+const COOKIE_OPTIONS = {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+};
+
+function setAuthCookie(res, userId) {
+    const token = jwt.sign({ id: userId }, process.env.JWT_SECRET, { expiresIn: '7d' });
+    res.cookie('token', token, {...COOKIE_OPTIONS, maxAge: 7 * 24 * 60 * 60 * 1000 });
+}
+
 
 function emailPassCheck(body) {
   const rawEmail = body?.email;
@@ -52,12 +63,16 @@ function checkDisplayName(value) {
 
 async function register(req, res) {
   const checked = emailPassCheck(req.body);
+
   if (checked.error) {
     return res.status(400).json({ error: checked.error });
   }
+
   const { cleanEmail, password } = checked;
 
   const checkedName = checkDisplayName(req.body?.displayName);
+
+
   if (checkedName.error) {
     return res.status(400).json({ error: checkedName.error });
   }
@@ -71,12 +86,14 @@ async function register(req, res) {
 
     const passwordHash = await bcrypt.hash(password, 10);
     const newId = createUser(cleanEmail, cleanDisplayName, passwordHash);
+    setAuthCookie(res, newId);
 
     return res.status(201).json({
       id: newId,
       email: cleanEmail,
       displayName: cleanDisplayName,
     });
+
   } catch {
     return res.status(500).json({ error: 'Something went wrong' });
   }
@@ -97,14 +114,7 @@ async function login(req, res) {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
 
-    const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, { expiresIn: '7d' });
-
-    res.cookie('token', token, {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-    });
+    setAuthCookie(res, user.id);
 
     return res.json({ id: user.id, email: user.email, displayName: user.display_name });
   } catch {
@@ -114,11 +124,7 @@ async function login(req, res) {
 
 
 function logout(req, res){
-    res.clearCookie('token', {
-        httpOnly: true,
-        sameSite: 'lax',
-        secure: process.env.NODE_ENV === 'production',
-    });
+    res.clearCookie('token', COOKIE_OPTIONS);
     return res.json({ message: 'Logged out' });
 }
 

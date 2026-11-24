@@ -12,6 +12,10 @@ export default function App() {
   const { data, isPending } = useMe();
   const theme = useUiStore((state) => state.theme);
 
+  // True only after the login check finished and nobody is logged in.
+  // While loading, the page keeps the logged-in layout so it does not flash.
+  const isLoggedOut = !isPending && !data;
+
   // 'system' removes the attribute so the prefers-color-scheme rule in index.css applies.
   useEffect(() => {
     const root = document.documentElement;
@@ -24,7 +28,7 @@ export default function App() {
 
   return (
     <>
-      <Header />
+     <Header key={data?.id ?? 'guest'} isLoggedOut={isLoggedOut} />
       {isPending ? (
         <p>Loading...</p>
       ) : data ? (
@@ -38,7 +42,7 @@ export default function App() {
       ) : (
         <AuthForm />
       )}
-        <Footer />
+      {!isLoggedOut && <Footer />}
     </>
   );
 }
