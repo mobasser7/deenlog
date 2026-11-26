@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const path = require('path');
 
 
 const checkinRoutes = require('./routes/checkinRoutes');
@@ -27,14 +28,8 @@ app.use('/entries', entriesRoutes);
 app.use('/auth', authRoutes);
 app.use('/stats', statsRoutes);
 
+app.use(express.static(path.join(__dirname, '..', 'client', 'dist')));
 
-app.get('/', (req, res) => {
-  res.send('Deenlog, Bismillah.');
-});
-
-app.get('/hello', (req, res) => {
-    res.send('Deenlog, Hello.');
-  });
 
 app.listen(port, () => {
   console.log(`Example app listening on port ${port}`);
