@@ -50,13 +50,7 @@ function CheckinFields({ entry, onCancel }) {
 
   function handleSubmit(e) {
     e.preventDefault();
-
-    // Block an empty check-in before it reaches the server.
-    const hasSalah = Object.values(salah).some(Boolean);
-    if (!hasSalah && !quran && !sadaqah) {
-      setFormError('Choose at least one act of deen to submit.');
-      return;
-    }
+    
     setFormError('');
 
     // Empty choices become undefined, so JSON drops them.

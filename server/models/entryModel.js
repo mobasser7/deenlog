@@ -33,4 +33,7 @@ function listEntries(ownerId) {
   return getEntries.all(ownerId);
 }
 
-module.exports = { saveEntry, listEntries };
+const deleteEntryPrep = db.prepare('DELETE FROM entries WHERE user_id = ? AND entry_date = ?');
+const deleteEntry = (ownerId, date) => {deleteEntryPrep.run(ownerId, date);};
+
+module.exports = { saveEntry, listEntries, deleteEntry };

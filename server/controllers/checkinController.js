@@ -1,4 +1,4 @@
-const { saveEntry } = require('../models/entryModel');
+const { saveEntry, deleteEntry } = require('../models/entryModel');
 
 function saveCheckin(req, res) {
 
@@ -6,13 +6,6 @@ function saveCheckin(req, res) {
   const allowedSadaqahValues = ["small", "medium", "large"];
   const prayerNames = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
   const salah = req.body?.salah;
-
-
-
-  if (!req.body?.quran && !req.body?.sadaqah && !req.body?.salah) {
-    res.status(400).json({ error: 'No values provided' });
-    return;
-  }
 
   if (!req.body?.timezone) {
     res.status(400).json({ error: 'Missing timeZone' });
@@ -44,9 +37,16 @@ function saveCheckin(req, res) {
     const timezone = req.body?.timezone;
     const label = new Date().toLocaleDateString('en-CA', { timeZone: timezone });
     const userID = String(req.userId);
+    const anyPrayer = prayerNames.some((name) => salah?.[name] === true )
+
+    if (!req.body?.quran && !req.body?.sadaqah && !anyPrayer) {
+      deleteEntry(userID, label);
+      res.send('log cleared');
+      return;
+    }
 
     saveEntry( userID, label, req.body);
-    res.send('ok');
+    res.send('log saved');
 
   } catch {
     res.status(400).json({ error: 'Unknown timeZone' }); 

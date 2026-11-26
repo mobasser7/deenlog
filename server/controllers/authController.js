@@ -9,16 +9,23 @@ const {
 } = require('../models/userModel');
 
 const COOKIE_OPTIONS = {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+  httpOnly: true,
+  sameSite: 'lax',
+  secure: process.env.NODE_ENV === 'production',
 };
 
-function setAuthCookie(res, userId) {
-    const token = jwt.sign({ id: userId }, process.env.JWT_SECRET, { expiresIn: '7d' });
-    res.cookie('token', token, {...COOKIE_OPTIONS, maxAge: 7 * 24 * 60 * 60 * 1000 });
-}
+/**
+ * A real bcrypt hash made once at startup. Login compares against it when the
+ * email is unknown, so unknown and known emails take the same time. The rounds
+ * (10) must match the ones register uses.
+ */
+const FAKE_HASH = bcrypt.hashSync('timing-equalizer', 10);
 
+/** Signs a 7-day token and stores it in the login cookie. */
+function setAuthCookie(res, userId) {
+  const token = jwt.sign({ id: userId }, process.env.JWT_SECRET, { expiresIn: '7d' });
+  res.cookie('token', token, { ...COOKIE_OPTIONS, maxAge: 7 * 24 * 60 * 60 * 1000 });
+}
 
 function emailPassCheck(body) {
   const rawEmail = body?.email;
@@ -72,7 +79,6 @@ async function register(req, res) {
 
   const checkedName = checkDisplayName(req.body?.displayName);
 
-
   if (checkedName.error) {
     return res.status(400).json({ error: checkedName.error });
   }
@@ -93,13 +99,13 @@ async function register(req, res) {
       email: cleanEmail,
       displayName: cleanDisplayName,
     });
-
   } catch {
     return res.status(500).json({ error: 'Something went wrong' });
   }
 }
 
 async function login(req, res) {
+
   const checked = emailPassCheck(req.body);
   if (checked.error) {
     return res.status(400).json({ error: checked.error });
@@ -108,7 +114,12 @@ async function login(req, res) {
 
   try {
     const user = findUserByEmail(cleanEmail);
-    const passwordOk = user && (await bcrypt.compare(password, user.password_hash));
+
+    // Always run the slow compare, even for an unknown email, so the response
+    // time does not reveal whether the account exists.
+    const hashToCheck = user ? user.password_hash : FAKE_HASH;
+    const matches = await bcrypt.compare(password, hashToCheck);
+    const passwordOk = Boolean(user) && matches;
 
     if (!passwordOk) {
       return res.status(401).json({ error: 'Invalid email or password' });
@@ -117,34 +128,32 @@ async function login(req, res) {
     setAuthCookie(res, user.id);
 
     return res.json({ id: user.id, email: user.email, displayName: user.display_name });
+    
   } catch {
     return res.status(500).json({ error: 'Something went wrong' });
   }
 }
 
-
-function logout(req, res){
-    res.clearCookie('token', COOKIE_OPTIONS);
-    return res.json({ message: 'Logged out' });
+function logout(req, res) {
+  res.clearCookie('token', COOKIE_OPTIONS);
+  return res.json({ message: 'Logged out' });
 }
 
 function me(req, res) {
+  const user = findUserById(req.userId);
 
-    const user = findUserById(req.userId);
-  
-    if (!user) {
-
-      return res.status(404).json({ error: 'User not found' });
-    }
-  
-    return res.json({
-      id: user.id,
-      email: user.email,
-      displayName: user.display_name,
-      createdAt: user.created_at,
-      isLiked: Boolean(user.is_liked), // the database stores 0/1
-    });
+  if (!user) {
+    return res.status(404).json({ error: 'User not found' });
   }
+
+  return res.json({
+    id: user.id,
+    email: user.email,
+    displayName: user.display_name,
+    createdAt: user.created_at,
+    isLiked: Boolean(user.is_liked), // the database stores 0/1
+  });
+}
 
 /**
  * Changes the logged-in user's display name. The user id comes from the
