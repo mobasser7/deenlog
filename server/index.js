@@ -11,6 +11,9 @@ const statsRoutes = require('./routes/statsRoutes');
 
 
 const app = express();
+if (process.env.NODE_ENV === 'production') {
+  app.set('trust proxy', 1); // one proxy in front: Caddy
+}
 app.use(express.json());
 
 const cookieParser = require('cookie-parser');
