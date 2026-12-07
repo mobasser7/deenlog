@@ -47,6 +47,21 @@
   .year-nav h3 {
     margin: 0;
   }
+
+/* Equal square buttons; the arrow is centered in each, so left and right match. */
+.year-nav button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2em;
+  height: 2em;
+  padding: 0;
+  line-height: 1;
+}
+
+.year-nav h3 {
+  line-height: 1;
+}
   
   /* Arrows at the first or last year. */
   .heatmap-section button:disabled {
