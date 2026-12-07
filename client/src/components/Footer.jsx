@@ -1,6 +1,9 @@
 import './Footer.css';
 import LikeButton from './LikeButton';
 
+// Arrow pointing up and to the right: the usual "opens in a new tab" sign.
+const EXTERNAL_PATH = 'M7 17 17 7M7 7h10v10';
+
 /**
  * Page footer, two rows:
  * 1. A hadith with a link to its source.
@@ -22,7 +25,10 @@ export default function Footer() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            Reference ↗
+            Reference
+            <svg className="external-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d={EXTERNAL_PATH} />
+            </svg>
           </a>
         </p>
       </div>
