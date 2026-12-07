@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+const rateLimit = require('express-rate-limit');
 
 
 const checkinRoutes = require('./routes/checkinRoutes');
@@ -25,6 +26,19 @@ app.use(cors({
   origin: process.env.CLIENT_ORIGIN, 
   credentials: true, 
 }));
+
+
+// Loose safety net for all API routes. Login and register have stricter limits.
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 300,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { error: 'Too many requests, please try again later.' },
+});
+
+app.use(['/checkin', '/entries', '/auth', '/stats'], apiLimiter);
+
 
 app.use('/checkin', checkinRoutes);
 app.use('/entries', entriesRoutes);
