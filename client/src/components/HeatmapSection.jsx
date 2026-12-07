@@ -5,6 +5,10 @@ import HeatmapInfo from './HeatmapInfo';
 import ModePicker from './ModePicker';
 import { useUiStore } from '../store/uiStore';
 
+// One arrow shape for both buttons; the "next" button mirrors it with CSS,
+// so left and right can never differ in size or weight.
+const ARROW_PATH = 'M19 12H5M11 6l-6 6 6 6';
+
 /**
  * Owns the selected year and the selected day. One row of controls (mode
  * buttons on the left, year arrows on the right) sits above the heatmap,
@@ -44,7 +48,9 @@ export default function HeatmapSection({ joinDate }) {
               disabled={year <= joinYear}
               onClick={() => setYear((y) => y - 1)}
             >
-              ←
+              <svg className="arrow-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d={ARROW_PATH} />
+              </svg>
             </button>
 
             <h3>{year}</h3>
@@ -55,7 +61,13 @@ export default function HeatmapSection({ joinDate }) {
               disabled={year >= currentYear}
               onClick={() => setYear((y) => y + 1)}
             >
-              →
+              <svg
+                className="arrow-icon arrow-icon-next"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path d={ARROW_PATH} />
+              </svg>
             </button>
           </div>
         </div>
