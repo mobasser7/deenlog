@@ -1,86 +1,86 @@
-import { useEntries } from '../hooks/queries';
-import { formatDayLabels } from '../utils/dates';
-import { PRAYERS, QURAN_OPTIONS, SADAQAH_OPTIONS } from '../constants';
+import { useState } from 'react';
+import './HeatmapSection.css';
+import Heatmap from './Heatmap';
+import HeatmapInfo from './HeatmapInfo';
+import ModePicker from './ModePicker';
+import { useUiStore } from '../store/uiStore';
 
-// Labels in level order: the position in each list is the level (0 = blank box).
-const LEGEND_LABELS = {
-  salah: ['None', '1 prayer', '2 prayers', '3 prayers', '4 prayers', '5 prayers'],
-  quran: ['None', '1 page', '5 pages', '10 pages', '1 juz', 'More than 1 juz'],
-  sadaqah: ['None', 'Small', 'Medium', 'Large'],
-};
+// One arrow shape for both buttons; the "next" button mirrors it with CSS,
+// so left and right can never differ in size or weight.
+const ARROW_PATH = 'M19 12H5M11 6l-6 6 6 6';
 
 /**
- * Rows under the heatmap. Shows the legend, or the selected day's
- * details when a day is selected.
+ * Owns the selected year and the selected day. One row of controls (mode
+ * buttons on the left, year arrows on the right) sits above the heatmap,
+ * and the legend or the selected day's details sit below it.
  *
- * @param {'salah' | 'quran' | 'sadaqah'} mode - which legend to show
- * @param {string | null} selectedDate - local 'YYYY-MM-DD', or null
+ * @param {string} joinDate - local 'YYYY-MM-DD' the user joined
  */
-export default function HeatmapInfo({ mode, selectedDate }) {
-  // Hooks go before any early return.
-  const { data } = useEntries();
+export default function HeatmapSection({ joinDate }) {
+  const currentYear = new Date().getFullYear();
+  const joinYear = Number(joinDate.slice(0, 4)); // '2026-11-15' -> 2026
 
-  // Selected look: a group with the dates, then a group with the acts.
-  if (selectedDate) {
-    const { english, hijri } = formatDayLabels(selectedDate);
-    const row = data?.find((r) => r.entry_date === selectedDate);
+  const [year, setYear] = useState(currentYear);
 
-    // One text per act that was done that day. Acts with no data get no row.
-    const lines = [];
+  // null = no day selected.
+  const [selectedDate, setSelectedDate] = useState(null);
 
-    const prayed = PRAYERS.filter(({ key }) => row?.[key]).map(({ label }) => label);
-    if (prayed.length > 0) {
-      lines.push(`Salah: ${prayed.join(', ')}`);
-    }
+  // What the heatmap shows. Chosen in ModePicker, saved in the UI store.
+  const mode = useUiStore((state) => state.mode);
 
-    if (row?.quran) {
-      const label = QURAN_OPTIONS.find((o) => o.value === row.quran)?.label;
-      lines.push(`Quran: ${label}`);
-    }
-
-    if (row?.sadaqah) {
-      const label = SADAQAH_OPTIONS.find((o) => o.value === row.sadaqah)?.label;
-      lines.push(`Sadaqah: ${label}`);
-    }
-
-    return (
-      <div className="heatmap-info">
-        <div className="info-group">
-          <p>Selected date</p>
-          <p>{english}</p>
-          <p>{hijri}</p>
-        </div>
-
-        <div className="info-group">
-          {lines.length > 0
-            ? lines.map((line) => <p key={line}>{line}</p>)
-            : <p>No logs were added</p>}
-        </div>
-      </div>
-    );
+  // Toggle: clicking the selected day again clears the selection.
+  function handleSelect(date) {
+    setSelectedDate((prev) => (prev === date ? null : date));
   }
 
-  // Legend look: swatches use the same data- attributes as the heatmap boxes,
-  // so CSS gives them the same colors. "Joined" sits on its own row below.
   return (
-    <div className="heatmap-info">
-      <p>Legend</p>
+    <section className="heatmap-section">
+      {/* Controls and grid share one width, so the year arrows line up
+          with the right edge of the grid. */}
+      <div className="heatmap-block">
+        <div className="heatmap-controls">
+          <ModePicker />
 
-      <div className="legend-items">
-        {LEGEND_LABELS[mode].map((label, level) => (
-          <span key={label} className="legend-item">
-            <span className="swatch" data-mode={mode} data-level={level} />
-            {label}
-          </span>
-        ))}
+          <div className="year-nav">
+            <button
+              type="button"
+              aria-label="Previous year"
+              disabled={year <= joinYear}
+              onClick={() => setYear((y) => y - 1)}
+            >
+              <svg className="arrow-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d={ARROW_PATH} />
+              </svg>
+            </button>
+
+            <h3>{year}</h3>
+
+            <button
+              type="button"
+              aria-label="Next year"
+              disabled={year >= currentYear}
+              onClick={() => setYear((y) => y + 1)}
+            >
+              <svg
+                className="arrow-icon arrow-icon-next"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path d={ARROW_PATH} />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <Heatmap
+          year={year}
+          mode={mode}
+          joinDate={joinDate}
+          onSelect={handleSelect}
+        />
       </div>
 
-      <div className="legend-items">
-        <span className="legend-item">
-          <span className="swatch" data-mode={mode} data-joined="true" />
-          Joined
-        </span>
-      </div>
-    </div>
+      <HeatmapInfo mode={mode} selectedDate={selectedDate} />
+    </section>
   );
 }
