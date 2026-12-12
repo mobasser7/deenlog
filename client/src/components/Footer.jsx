@@ -37,7 +37,7 @@ export default function Footer() {
         <div className="footer-rights">
           {/* Plain text for now; this name can become a link later. */}
           <p>© {year} Mobasser Mahatab</p>
-          <p>All rights reserved</p>
+          <p>Open source</p>
         </div>
 
         <div className="footer-like">
